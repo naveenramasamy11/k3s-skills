@@ -1,0 +1,107 @@
+---
+# Store WireGuard server keys as a Secret
+# Generate keys first:
+#   wg genkey | tee /tmp/server.key | wg pubkey > /tmp/server.pub
+#   kubectl create secret generic wireguard-keys \
+#     --from-file=privatekey=/tmp/server.key \
+#     -n wireguard
+apiVersion: v1
+kind: Secret
+metadata:
+  name: wireguard-keys
+  namespace: wireguard
+type: Opaque
+stringData:
+  privatekey: "REPLACE_WITH_YOUR_PRIVATE_KEY"   # wg genkey
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: wireguard-pvc
+  namespace: wireguard
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 100Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wireguard
+  namespace: wireguard
+  labels:
+    app: wireguard
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: wireguard
+  template:
+    metadata:
+      labels:
+        app: wireguard
+    spec:
+      containers:
+        - name: wireguard
+          image: linuxserver/wireguard:latest   # ARM64 supported
+          ports:
+            - containerPort: 51820
+              protocol: UDP
+          env:
+            - name: PUID
+              value: "1000"
+            - name: PGID
+              value: "1000"
+            - name: TZ
+              value: "America/New_York"
+            - name: SERVERURL
+              value: "auto"          # or set your public IP/DDNS hostname
+            - name: SERVERPORT
+              value: "51820"
+            - name: PEERS
+              value: "laptop,phone,tablet"   # comma-separated peer names
+            - name: PEERDNS
+              value: "auto"
+            - name: INTERNAL_SUBNET
+              value: "10.13.13.0"
+            - name: ALLOWEDIPS
+              value: "0.0.0.0/0"    # route all traffic through VPN
+          securityContext:
+            capabilities:
+              add: [NET_ADMIN, SYS_MODULE]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: lib-modules
+              mountPath: /lib/modules
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: wireguard-pvc
+        - name: lib-modules
+          hostPath:
+            path: /lib/modules
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: wireguard
+  namespace: wireguard
+spec:
+  selector:
+    app: wireguard
+  ports:
+    - name: wireguard
+      port: 51820
+      targetPort: 51820
+      protocol: UDP
+  type: LoadBalancer
