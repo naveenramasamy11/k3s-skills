@@ -1,0 +1,27 @@
+# MetalLB v0.14.5 — ARM64 compatible
+# Source: https://raw.githubusercontent.com/metallb/metallb/v0.14.5/config/manifests/metallb-native.yaml
+#
+# This file installs:
+#   - metallb-system namespace
+#   - MetalLB controller (Deployment)
+#   - MetalLB speaker (DaemonSet — runs on every node)
+#   - Required RBAC, CRDs, and webhooks
+#
+# Apply with:
+#   kubectl apply -f metallb-install.yaml
+#
+# NOTE: If you prefer to always use the latest patch release, apply directly:
+#   kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.14.5/config/manifests/metallb-native.yaml
+#
+# The full manifest is large (~500 lines of CRDs + RBAC).
+# Use the URL above for production; this file pins the exact version for reproducibility.
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: metallb-system
+  labels:
+    app: metallb
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

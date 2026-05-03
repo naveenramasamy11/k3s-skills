@@ -1,0 +1,41 @@
+# ============================================================
+#  MetalLB IP Address Pool
+#  Edit the 'addresses' range to match YOUR home network.
+#
+#  Rules:
+#    1. Must be in your LAN subnet (e.g. 192.168.1.0/24)
+#    2. Must be OUTSIDE your router's DHCP range
+#    3. IPs must not be assigned to any other device
+#
+#  How to find your subnet:
+#    ip route | grep default
+#    → "default via 192.168.1.1 dev eth0"  means subnet 192.168.1.x
+#
+#  Example DHCP ranges by router brand:
+#    ASUS:       100–199  → use 200–220 here
+#    TP-Link:    100–199  → use 200–220 here
+#    Netgear:    2–100    → use 150–170 here
+#    Pi-router:  check your dnsmasq config
+# ============================================================
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: homelab-pool
+  namespace: metallb-system
+spec:
+  addresses:
+    - 192.168.1.200-192.168.1.220   # ← CHANGE THIS to your free IP range
+  autoAssign: true
+  avoidBuggyIPs: true   # skips .0 and .255 addresses
+---
+# Optional: a second pool for services that need a fixed IP
+# (e.g. Pi-hole — so your router DNS config never changes)
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: static-pool
+  namespace: metallb-system
+spec:
+  addresses:
+    - 192.168.1.230-192.168.1.235   # ← small pool for fixed-IP services
+  autoAssign: false   # only assigned when explicitly requested via annotation

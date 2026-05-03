@@ -1,0 +1,24 @@
+# ============================================================
+#  MetalLB L2 Advertisement
+#
+#  L2 mode uses ARP (IPv4) / NDP (IPv6) to announce IPs.
+#  The MetalLB speaker on each node responds to ARP requests
+#  for IPs in the pool, making them reachable on your LAN.
+#
+#  No BGP router needed — works with any home router.
+# ============================================================
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: homelab-l2
+  namespace: metallb-system
+spec:
+  # Advertise IPs from both pools defined in ipaddresspool.yaml
+  ipAddressPools:
+    - homelab-pool
+    - static-pool
+  # Optional: restrict which nodes can announce IPs
+  # Useful if only some Pi nodes are on the LAN (e.g. exclude a Pi behind NAT)
+  # nodeSelectors:
+  #   - matchLabels:
+  #       kubernetes.io/hostname: pi-master
