@@ -1,20 +1,20 @@
 # ============================================================
-#  Example: Pi-hole with a MetalLB fixed IP
+#  Example: Pi-hole with MetalLB fixed IPs (10.7.0.0/24)
 #
-#  Uses the 'static-pool' to give Pi-hole a permanent IP
-#  so your router's DNS setting never needs changing.
+#  Web UI  → 10.7.0.230 : 80
+#  DNS     → 10.7.0.231 : 53  (TCP + UDP)
 #
-#  Set the exact IP you want via the annotation below.
+#  These IPs come from static-pool — they never change,
+#  so your router DNS config stays stable.
 # ============================================================
 ---
-# Pi-hole Web UI — stable IP from static-pool
 apiVersion: v1
 kind: Service
 metadata:
   name: pihole-web
   namespace: pihole
   annotations:
-    metallb.universe.tf/loadBalancerIPs: 192.168.1.230   # ← your chosen fixed IP
+    metallb.universe.tf/loadBalancerIPs: 10.7.0.230
     metallb.universe.tf/address-pool: static-pool
 spec:
   selector:
@@ -23,16 +23,16 @@ spec:
     - name: web
       port: 80
       targetPort: 80
+      protocol: TCP
   type: LoadBalancer
 ---
-# Pi-hole DNS — same fixed IP, different ports
 apiVersion: v1
 kind: Service
 metadata:
   name: pihole-dns-tcp
   namespace: pihole
   annotations:
-    metallb.universe.tf/loadBalancerIPs: 192.168.1.230   # same IP as web — MetalLB allows this
+    metallb.universe.tf/loadBalancerIPs: 10.7.0.231
     metallb.universe.tf/address-pool: static-pool
 spec:
   selector:
@@ -50,7 +50,7 @@ metadata:
   name: pihole-dns-udp
   namespace: pihole
   annotations:
-    metallb.universe.tf/loadBalancerIPs: 192.168.1.230   # same IP again
+    metallb.universe.tf/loadBalancerIPs: 10.7.0.231
     metallb.universe.tf/address-pool: static-pool
 spec:
   selector:

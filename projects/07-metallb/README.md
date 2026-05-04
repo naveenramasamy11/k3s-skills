@@ -87,12 +87,12 @@ kubectl apply -f l2advertisement.yaml
 
 Use an IP range **outside your router's DHCP range** but within your subnet.
 
-**Example:** If your router hands out `192.168.1.100–192.168.1.199`, use `192.168.1.200–192.168.1.220`.
+**Example:** If your router hands out `10.7.0.100–10.7.0.199`, use `10.7.0.200–10.7.0.220`.
 
 ```bash
 # Check your subnet
 ip route | grep default
-# e.g. default via 192.168.1.1 dev eth0 → subnet is 192.168.1.0/24
+# e.g. default via 10.7.0.1 dev eth0  → subnet is 10.7.0.0/24
 ```
 
 Edit `ipaddresspool.yaml` and set the `addresses` range before applying.
@@ -127,8 +127,8 @@ kubectl apply -f ../02-pihole/namespace.yaml
 kubectl apply -f ../02-pihole/pihole-deployment.yaml
 
 kubectl get svc -n pihole
-# pihole-web  LoadBalancer  <none>  192.168.1.201  80:...
-# pihole-dns  LoadBalancer  <none>  192.168.1.202  53:...
+# pihole-web  LoadBalancer  <none>  10.7.0.201  80:...
+# pihole-dns  LoadBalancer  <none>  10.7.0.202  53:...
 ```
 
 Point your router's DNS to the `pihole-dns` EXTERNAL-IP.
@@ -153,7 +153,7 @@ Pin specific services to a specific IP or pool:
 ```yaml
 metadata:
   annotations:
-    metallb.universe.tf/loadBalancerIPs: 192.168.1.210   # request exact IP
+    metallb.universe.tf/loadBalancerIPs: 10.7.0.210   # request exact IP
     metallb.universe.tf/address-pool: homelab-pool        # request from named pool
 ```
 
